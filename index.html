@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetScrunch: Operational Workflows</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f9f9f8;
+      --border: #e9e9e7;
+      --text: #37352f;
+      --text-muted: #787774;
+      --accent: #2f80ed;
+      --accent-hover: #1a6fd4;
+      --radius: 8px;
+      --max-width: 860px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 0 1.5rem 4rem;
+    }
+
+    /* ─── Header ─────────────────────────────────── */
+    .site-header {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 3rem 0 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .site-header h1 {
+      font-size: 2.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .site-header p {
+      margin-top: 0.5rem;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    /* ─── TOC ────────────────────────────────────── */
+    .toc {
+      max-width: var(--max-width);
+      margin: 2rem auto 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+    }
+
+    .toc h2 {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .toc ol {
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .toc li {
+      font-size: 0.9rem;
+    }
+
+    .toc a {
+      color: var(--text);
+      text-decoration: none;
+      opacity: 0.75;
+      border-bottom: 1px solid var(--border);
+      transition: opacity 0.15s, color 0.15s;
+    }
+
+    .toc a:hover {
+      opacity: 1;
+      color: var(--accent);
+    }
+
+    /* ─── Main content ───────────────────────────── */
+    main {
+      max-width: var(--max-width);
+      margin: 3rem auto 0;
+    }
+
+    .section-group {
+      margin-bottom: 3.5rem;
+    }
+
+    .section-group > h2 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 2rem;
+      color: var(--text);
+    }
+
+    /* ─── Workflow cards ─────────────────────────── */
+    .workflow-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+
+    .workflow-card-header {
+      padding: 1.25rem 1.5rem 1rem;
+    }
+
+    .workflow-card-header h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .workflow-card-header .goal {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .workflow-card-header .goal strong {
+      color: var(--text);
+    }
+
+    .workflow-diagram {
+      border-top: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+      background: #fff;
+      text-align: center;
+    }
+
+    .workflow-diagram a {
+      display: inline-block;
+    }
+
+    .workflow-diagram img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+      cursor: zoom-in;
+      transition: opacity 0.15s;
+    }
+
+    .workflow-diagram img:hover {
+      opacity: 0.9;
+    }
+
+    .diagram-caption {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.75rem;
+    }
+
+    /* ─── Lightbox ───────────────────────────────── */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      cursor: zoom-out;
+    }
+
+    .lightbox.active {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 90vh;
+      border-radius: var(--radius);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 1.25rem;
+      right: 1.5rem;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 2rem;
+      cursor: pointer;
+      line-height: 1;
+      opacity: 0.8;
+      transition: opacity 0.15s;
+    }
+
+    .lightbox-close:hover {
+      opacity: 1;
+    }
+
+    /* ─── Footer ─────────────────────────────────── */
+    footer {
+      max-width: var(--max-width);
+      margin: 2rem auto 0;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* ─── Responsive ─────────────────────────────── */
+    @media (max-width: 600px) {
+      .site-header h1 {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <h1>NetScrunch: Operational Workflows</h1>
+    <p>Flow diagrams for B2B Manager and Sales Representative processes.</p>
+  </header>
+
+  <!-- Table of Contents -->
+  <nav class="toc" aria-label="Table of contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#b2b-manager">A. B2B Manager Workflows</a>
+        <ol>
+          <li><a href="#b2b-workflow-1">Workflow 1 – Weekly Pipeline Review &amp; Team Performance Analysis</a></li>
+          <li><a href="#b2b-workflow-2">Workflow 2 – Monthly Strategy Planning &amp; ICP Optimization</a></li>
+        </ol>
+      </li>
+      <li><a href="#sales-rep">B. Sales Representative Workflows</a>
+        <ol>
+          <li><a href="#sales-workflow-1">Workflow 1 – Daily Sales Activity Routine</a></li>
+          <li><a href="#sales-workflow-2">Workflow 2 – Lead Qualification &amp; Conversion</a></li>
+        </ol>
+      </li>
+    </ol>
+  </nav>
+
+  <!-- Main -->
+  <main>
+
+    <!-- A. B2B Manager Workflows -->
+    <section class="section-group" id="b2b-manager">
+      <h2>A. B2B Manager Workflows</h2>
+
+      <div class="workflow-card" id="b2b-workflow-1">
+        <div class="workflow-card-header">
+          <h3>Workflow 1 – Weekly Pipeline Review &amp; Team Performance Analysis</h3>
+          <p class="goal"><strong>Goal:</strong> Review team performance, identify bottlenecks, and adjust strategy for the week.</p>
+        </div>
+        <div class="workflow-diagram">
+          <a href="assets/images/image-1.png" class="lightbox-trigger" aria-label="Open diagram in fullscreen">
+            <img src="assets/images/image-1.png" alt="Weekly Pipeline Review flow diagram" loading="lazy" />
+          </a>
+          <p class="diagram-caption">Click to enlarge</p>
+        </div>
+      </div>
+
+      <div class="workflow-card" id="b2b-workflow-2">
+        <div class="workflow-card-header">
+          <h3>Workflow 2 – Monthly Strategy Planning &amp; ICP Optimization</h3>
+          <p class="goal"><strong>Goal:</strong> Analyze monthly performance data and refine Ideal Customer Profile (ICP) targeting.</p>
+        </div>
+        <div class="workflow-diagram">
+          <a href="assets/images/image-2.png" class="lightbox-trigger" aria-label="Open diagram in fullscreen">
+            <img src="assets/images/image-2.png" alt="Monthly Strategy Planning flow diagram" loading="lazy" />
+          </a>
+          <p class="diagram-caption">Click to enlarge</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- B. Sales Representative Workflows -->
+    <section class="section-group" id="sales-rep">
+      <h2>B. Sales Representative Workflows</h2>
+
+      <div class="workflow-card" id="sales-workflow-1">
+        <div class="workflow-card-header">
+          <h3>Workflow 1 – Daily Sales Activity Routine</h3>
+          <p class="goal"><strong>Goal:</strong> Efficiently manage daily tasks, follow-ups, and lead engagement.</p>
+        </div>
+        <div class="workflow-diagram">
+          <a href="assets/images/image-3.png" class="lightbox-trigger" aria-label="Open diagram in fullscreen">
+            <img src="assets/images/image-3.png" alt="Daily Sales Activity Routine flow diagram" loading="lazy" />
+          </a>
+          <p class="diagram-caption">Click to enlarge</p>
+        </div>
+      </div>
+
+      <div class="workflow-card" id="sales-workflow-2">
+        <div class="workflow-card-header">
+          <h3>Workflow 2 – Lead Qualification &amp; Conversion</h3>
+          <p class="goal"><strong>Goal:</strong> Systematically qualify prospects and convert them to leads for active selling.</p>
+        </div>
+        <div class="workflow-diagram">
+          <a href="assets/images/image-4.png" class="lightbox-trigger" aria-label="Open diagram in fullscreen">
+            <img src="assets/images/image-4.png" alt="Lead Qualification and Conversion flow diagram" loading="lazy" />
+          </a>
+          <p class="diagram-caption">Click to enlarge</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>NetScrunch — Operational Workflows Documentation</p>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <button class="lightbox-close" id="lightbox-close" aria-label="Close">&times;</button>
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+
+  <script>
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxClose = document.getElementById('lightbox-close');
+
+    document.querySelectorAll('.lightbox-trigger').forEach(trigger => {
+      trigger.addEventListener('click', e => {
+        e.preventDefault();
+        const img = trigger.querySelector('img');
+        lightboxImg.src = trigger.href;
+        lightboxImg.alt = img.alt;
+        lightbox.classList.add('active');
+        lightboxClose.focus();
+      });
+    });
+
+    function closeLightbox() {
+      lightbox.classList.remove('active');
+      lightboxImg.src = '';
+    }
+
+    lightboxClose.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', e => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  </script>
+
+</body>
+</html>
